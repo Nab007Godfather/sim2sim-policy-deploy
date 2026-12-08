@@ -1,0 +1,19 @@
+# ROS2 Humble image: builds the C++ policy node and runs it against the MuJoCo plant node.
+#   docker build -f docker/Dockerfile.ros2 -t sim2sim-ros .
+#   docker run --rm -v "$PWD/runs/dr_s0:/policy" sim2sim-ros \
+#       ros2 launch sim2sim_ros sim2sim.launch.py policy_path:=/policy/policy.bin
+FROM ros:humble-ros-base
+
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /repo
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN pip3 install --no-cache-dir -e .
+
+COPY cpp ./cpp
+COPY ros2 ./ros2
+RUN . /opt/ros/humble/setup.sh && colcon build --base-paths ros2/sim2sim_ros
+
+CMD ["bash", "-c", "source /opt/ros/humble/setup.bash && source install/setup.bash && exec bash"]

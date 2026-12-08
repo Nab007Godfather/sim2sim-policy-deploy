@@ -1,0 +1,103 @@
+{
+  "levels": [
+    0.0,
+    0.5,
+    1.0,
+    1.5
+  ],
+  "episodes": 100,
+  "per_run": {
+    "nominal_s0": {
+      "0.0": {
+        "success_rate": 0.67,
+        "mean_final_dist_m": 0.1385397353607395,
+        "median_final_dist_m": 0.016206107999071063
+      },
+      "0.5": {
+        "success_rate": 0.4,
+        "mean_final_dist_m": 0.16126808502706083,
+        "median_final_dist_m": 0.03755410575704023
+      },
+      "1.0": {
+        "success_rate": 0.21,
+        "mean_final_dist_m": 0.18510403644304982,
+        "median_final_dist_m": 0.05513685259687989
+      },
+      "1.5": {
+        "success_rate": 0.02,
+        "mean_final_dist_m": 0.31405844056640253,
+        "median_final_dist_m": 0.21020771086532627
+      }
+    },
+    "dr_s0": {
+      "0.0": {
+        "success_rate": 0.66,
+        "mean_final_dist_m": 0.14036838535729254,
+        "median_final_dist_m": 0.01887712430862066
+      },
+      "0.5": {
+        "success_rate": 0.44,
+        "mean_final_dist_m": 0.14251321112083892,
+        "median_final_dist_m": 0.03241808074452743
+      },
+      "1.0": {
+        "success_rate": 0.15,
+        "mean_final_dist_m": 0.22109764527140413,
+        "median_final_dist_m": 0.08720817701477562
+      },
+      "1.5": {
+        "success_rate": 0.1,
+        "mean_final_dist_m": 0.25417206709681595,
+        "median_final_dist_m": 0.12615072254105109
+      }
+    }
+  },
+  "aggregate": {
+    "nominal": {
+      "n_seeds": 1,
+      "0.0": {
+        "success_mean": 0.67,
+        "success_std": 0.0,
+        "dist_mean_m": 0.1385397353607395
+      },
+      "0.5": {
+        "success_mean": 0.4,
+        "success_std": 0.0,
+        "dist_mean_m": 0.16126808502706083
+      },
+      "1.0": {
+        "success_mean": 0.21,
+        "success_std": 0.0,
+        "dist_mean_m": 0.18510403644304982
+      },
+      "1.5": {
+        "success_mean": 0.02,
+        "success_std": 0.0,
+        "dist_mean_m": 0.31405844056640253
+      }
+    },
+    "dr": {
+      "n_seeds": 1,
+      "0.0": {
+        "success_mean": 0.66,
+        "success_std": 0.0,
+        "dist_mean_m": 0.14036838535729254
+      },
+      "0.5": {
+        "success_mean": 0.44,
+        "success_std": 0.0,
+        "dist_mean_m": 0.14251321112083892
+      },
+      "1.0": {
+        "success_mean": 0.15,
+        "success_std": 0.0,
+        "dist_mean_m": 0.22109764527140413
+      },
+      "1.5": {
+        "success_mean": 0.1,
+        "success_std": 0.0,
+        "dist_mean_m": 0.25417206709681595
+      }
+    }
+  }
+}

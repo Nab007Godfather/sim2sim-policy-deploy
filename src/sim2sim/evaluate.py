@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from sim2sim.env import SUCCESS_RADIUS, ReachEnv, history_for_obs_dim  # noqa: E402
-from sim2sim.params import at_level  # noqa: E402
+from sim2sim.params import PlantParams, at_level  # noqa: E402
 from sim2sim.policy_io import NumpyPolicy  # noqa: E402
 from sim2sim.rollout import run_episode, sample_episodes  # noqa: E402
 
@@ -28,23 +28,30 @@ def mode_of(run_dir: Path) -> str:
     return run_dir.name.split("_")[0]
 
 
-def evaluate_run(run_dir: Path, levels: list[float], n_episodes: int) -> dict[str, dict]:
+def evaluate_conditions(
+    run_dir: Path, conditions: dict[str, PlantParams], n_episodes: int
+) -> dict[str, dict]:
+    """Success and final distances of one exported policy on each named plant."""
     policy = NumpyPolicy.load(run_dir / "policy.bin")
     q0s, targets = sample_episodes(n_episodes, seed=12345)
     env = ReachEnv(history=history_for_obs_dim(policy.in_dim))
     out = {}
-    for level in levels:
-        params = at_level(level)
-        env.reset(seed=777)  # noise stream, identical for every policy at this level
+    for name, params in conditions.items():
+        env.reset(seed=777)  # noise stream, identical for every policy on this plant
         dists = np.array(
             [run_episode(policy, env, q0s[i], targets[i], params) for i in range(n_episodes)]
         )
-        out[str(level)] = {
+        out[name] = {
             "success_rate": float((dists < SUCCESS_RADIUS).mean()),
             "mean_final_dist_m": float(dists.mean()),
             "median_final_dist_m": float(np.median(dists)),
         }
     return out
+
+
+def evaluate_run(run_dir: Path, levels: list[float], n_episodes: int) -> dict[str, dict]:
+    """The robustness sweep: one plant per perturbation level, keyed by str(level)."""
+    return evaluate_conditions(run_dir, {str(lv): at_level(lv) for lv in levels}, n_episodes)
 
 
 def aggregate(per_run: dict[str, dict], levels: list[float]) -> dict:

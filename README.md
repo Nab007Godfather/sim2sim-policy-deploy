@@ -69,6 +69,8 @@ make reproduce      # train 3 seeds x 3 policies (nominal, dr, drh4), evaluate, 
 ```
 
 Fewer steps for a quick smoke test: `make train eval STEPS=200000 SEEDS="0"`.
+After training, `make factors` applies each held-out change on its own to show which one a policy fails on
+(writes `results/FACTORS.md`; evaluation only, no retraining).
 
 ## Results
 

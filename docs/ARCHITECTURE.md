@@ -8,6 +8,8 @@
 3. `evaluate.py` loads `policy.bin` (never the PyTorch model) and rolls it out in `ReachEnv` at several perturbation levels.
 4. `deploy_loop` (C++) loads the same `policy.bin` and runs episodes on a MuJoCo plant configured from `params.txt`.
 5. `parity.py` compares the C++ final distances with the Python ones.
+6. `factors.py` evaluates the same policies on plants that differ from nominal in one held-out factor each, plus the
+   held-out plant with its delay reduced to the training maximum, to attribute failures to a cause.
 
 ## Policy file format
 

@@ -4,7 +4,7 @@ SEEDS ?= 0 1 2
 EPISODES ?= 200
 HISTORY ?= 4
 
-.PHONY: setup lint test cpp parity train eval reproduce paced clean
+.PHONY: setup lint test cpp parity train eval factors reproduce paced clean
 
 setup:  ## install the package with dev tools
 	$(PYTHON) -m pip install -e ".[dev]"
@@ -40,6 +40,11 @@ train:  ## train nominal, domain-randomised, and DR + observation-history polici
 
 eval:  ## robustness sweep over perturbation levels; writes results/{eval.json,RESULTS.md,robustness.png}
 	$(PYTHON) -m sim2sim.evaluate \
+	    --runs $(foreach s,$(SEEDS),runs/nominal_s$(s) runs/dr_s$(s) runs/drh$(HISTORY)_s$(s)) \
+	    --episodes $(EPISODES)
+
+factors:  ## per-factor evaluation (which held-out change breaks each policy); writes results/FACTORS.md
+	$(PYTHON) -m sim2sim.factors \
 	    --runs $(foreach s,$(SEEDS),runs/nominal_s$(s) runs/dr_s$(s) runs/drh$(HISTORY)_s$(s)) \
 	    --episodes $(EPISODES)
 

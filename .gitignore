@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Build and run outputs (regenerate with `make reproduce`)
+build/
+runs/
+install/
+log/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

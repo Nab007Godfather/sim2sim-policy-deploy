@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from stable_baselines3 import PPO
 
-from sim2sim.env import ReachEnv
+from sim2sim.env import ReachEnv, obs_dim_for_history
 from sim2sim.export import export_run
 from sim2sim.policy_io import (
     NumpyPolicy,
@@ -67,9 +67,10 @@ def test_golden_file_layout(tmp_path):
     assert len(raw) == 12 + 4 * n * (in_dim + out_dim)
 
 
-def test_exported_ppo_actor_matches_torch(tmp_path):
+@pytest.mark.parametrize("history", [1, 4])
+def test_exported_ppo_actor_matches_torch(tmp_path, history):
     """Train for a handful of steps, export, and check numpy == torch on the actor mean."""
-    env = ReachEnv()
+    env = ReachEnv(history=history)
     model = PPO(
         "MlpPolicy",
         env,
@@ -82,6 +83,6 @@ def test_exported_ppo_actor_matches_torch(tmp_path):
     model.learn(total_timesteps=128)
     model.save(tmp_path / "model.zip")
     meta = export_run(tmp_path / "model.zip", tmp_path)  # raises if torch != numpy
-    assert meta["layer_sizes"] == [8, 64, 64, 2]
+    assert meta["layer_sizes"] == [obs_dim_for_history(history), 64, 64, 2]
     assert meta["torch_vs_numpy_max_abs_error"] < 1e-5
     assert (tmp_path / "policy.bin").exists() and (tmp_path / "golden.bin").exists()

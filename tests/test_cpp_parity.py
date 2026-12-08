@@ -45,6 +45,15 @@ def test_cpp_closed_loop_reproduces_python_on_the_held_out_plant(tmp_path):
     assert compare(tmp_path / "expected_final.txt", actual, tol=1e-3) < 1e-3
 
 
+def test_cpp_closed_loop_reproduces_python_with_observation_history(tmp_path):
+    """A 4-frame history policy (40 inputs): the C++ history buffer must match ReachEnv's."""
+    policy = tmp_path / "policy.bin"
+    write_policy(policy, make_random_policy(seed=12, sizes=(40, 64, 64, 2)).layers)
+    generate(policy, tmp_path, n=10)
+    actual = run_cpp(policy, tmp_path)
+    assert compare(tmp_path / "expected_final.txt", actual, tol=1e-3) < 1e-3
+
+
 def test_the_parity_check_can_fail(tmp_path):
     """Negative control: a wrong actuation delay in the C++ plant must be detected."""
     policy = tmp_path / "policy.bin"

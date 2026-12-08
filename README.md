@@ -19,6 +19,7 @@ The "real robot" is a held-out MuJoCo plant whose dynamics lie outside the train
 | Whether a domain-randomised policy transfers better to an unseen plant than a nominal one (a hypothesis the sweep tests; it can come out either way) | `make eval` writes `results/RESULTS.md` and `results/robustness.png` (held-out plant = perturbation level 1) |
 | The deployed C++ policy is the trained policy | MLP parity test vs PyTorch (`cpp/tests/parity_test.cpp`) and closed-loop parity of `deploy_loop` vs the Python rollout (`make parity`, `tests/test_cpp_parity.py`, with a negative control that must fail) |
 | Inference is real-time safe | `Mlp::forward` does no allocation; per-cycle compute time and 50 Hz period error are measured by `deploy_loop` |
+| Observation history is deployed exactly as trained | `cpp/include/sim2sim/observation.hpp` (shared by `deploy_loop` and `policy_node`) is checked closed-loop against `ReachEnv` with a 4-frame policy (`tests/test_cpp_parity.py`) |
 | The policy runs inside ROS2 | `ros2/sim2sim_ros`: C++ `policy_node` plus a MuJoCo `plant_node` |
 
 ## Architecture
@@ -43,6 +44,10 @@ flowchart LR
 
 * **Plant.** Planar 2-link arm in the x-z plane with gravity, 5 ms physics step, 50 Hz control (`src/sim2sim/assets/arm.xml`).
 * **Observation (8-d).** `cos/sin` of both joint angles, joint velocities × 0.1, and the target position relative to the tip.
+* **Observation history (optional, `--history H`).** The last H frames, newest first; each frame is the 8-d observation
+  plus the clipped command sent on the previous step (10·H inputs). Seeing its own past commands lets the policy infer
+  an actuation delay it cannot observe directly. The history length is read from the exported policy's input size, so
+  the C++ loop and the ROS2 node need no extra configuration.
 * **Action (2-d).** Normalised joint torques in [-1, 1].
 * **Reward.** `-distance - 0.01·|a|² + 1` when within 3 cm. Success = final tip within 3 cm of the target after 3 s.
 * **Domain randomisation (training).** Link mass ×[0.7, 1.3], damping ×[0.5, 2.0], Coulomb friction [0, 0.02] N·m,
@@ -60,7 +65,7 @@ make setup          # pip install -e ".[dev]"
 make test           # Python tests
 make cpp            # build C++, run the MLP parity test (uses the pip-installed MuJoCo headers)
 make parity         # closed-loop C++ vs Python check
-make reproduce      # train 3 seeds x 2 policies, evaluate, run parity (about 20-30 min on a laptop CPU)
+make reproduce      # train 3 seeds x 3 policies (nominal, dr, drh4), evaluate, run parity (about 30-45 min on a laptop CPU)
 ```
 
 Fewer steps for a quick smoke test: `make train eval STEPS=200000 SEEDS="0"`.
@@ -120,9 +125,9 @@ The plant node logs the final distance of every episode; the policy node logs it
 
 ```
 src/sim2sim/      env, plant, params, training, export, evaluation, parity (Python)
-cpp/              mlp.hpp, parity_test, deploy_loop (CMake)
+cpp/              mlp.hpp, observation.hpp, parity_test, deploy_loop (CMake)
 ros2/sim2sim_ros/ policy_node (C++), plant_node (Python), launch file
-tests/            24 Python tests + closed-loop C++ parity tests
+tests/            37 Python tests + 3 closed-loop C++ parity tests
 docs/             ARCHITECTURE.md
 ```
 

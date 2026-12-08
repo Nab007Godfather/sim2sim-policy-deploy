@@ -17,21 +17,21 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from sim2sim.env import SUCCESS_RADIUS, ReachEnv  # noqa: E402
+from sim2sim.env import SUCCESS_RADIUS, ReachEnv, history_for_obs_dim  # noqa: E402
 from sim2sim.params import at_level  # noqa: E402
 from sim2sim.policy_io import NumpyPolicy  # noqa: E402
 from sim2sim.rollout import run_episode, sample_episodes  # noqa: E402
 
 
 def mode_of(run_dir: Path) -> str:
-    """Run directories are named '<mode>_s<seed>', e.g. 'dr_s0'."""
+    """Run directories are named '<mode>_s<seed>', e.g. 'dr_s0' or 'drh4_s0'."""
     return run_dir.name.split("_")[0]
 
 
 def evaluate_run(run_dir: Path, levels: list[float], n_episodes: int) -> dict[str, dict]:
     policy = NumpyPolicy.load(run_dir / "policy.bin")
     q0s, targets = sample_episodes(n_episodes, seed=12345)
-    env = ReachEnv()
+    env = ReachEnv(history=history_for_obs_dim(policy.in_dim))
     out = {}
     for level in levels:
         params = at_level(level)

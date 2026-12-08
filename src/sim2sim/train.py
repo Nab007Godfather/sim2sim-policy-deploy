@@ -23,23 +23,26 @@ from sim2sim.export import export_run
 N_ENVS = 8
 
 
-def make_env(randomize: bool, seed: int, rank: int):
+def make_env(randomize: bool, seed: int, rank: int, history: int = 1):
     def _init():
-        env = ReachEnv(randomize=randomize)
+        env = ReachEnv(randomize=randomize, history=history)
         env.reset(seed=seed * 1000 + rank)
         return Monitor(env)
 
     return _init
 
 
-def train(mode: str, seed: int, steps: int, out_dir: str | Path) -> dict:
-    """mode is 'nominal' (fixed plant) or 'dr' (domain-randomised plant)."""
+def train(mode: str, seed: int, steps: int, out_dir: str | Path, history: int = 1) -> dict:
+    """mode is 'nominal' (fixed plant) or 'dr' (domain-randomised plant).
+
+    history > 1 gives the policy its last `history` observations and commands (see env.py).
+    """
     if mode not in {"nominal", "dr"}:
         raise ValueError("mode must be 'nominal' or 'dr'")
     torch.set_num_threads(1)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    venv = DummyVecEnv([make_env(mode == "dr", seed, i) for i in range(N_ENVS)])
+    venv = DummyVecEnv([make_env(mode == "dr", seed, i, history) for i in range(N_ENVS)])
     model = PPO(
         "MlpPolicy",
         venv,
@@ -65,6 +68,7 @@ def train(mode: str, seed: int, steps: int, out_dir: str | Path) -> dict:
     meta = {
         "mode": mode,
         "seed": seed,
+        "history": history,
         "total_timesteps": steps,
         "wall_seconds": round(wall, 1),
         "env_steps_per_second": round(steps / wall, 1),
@@ -86,9 +90,11 @@ def main() -> None:
     parser.add_argument("--mode", choices=["nominal", "dr"], required=True)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int, default=500_000)
+    parser.add_argument("--history", type=int, default=1, help="observation frames (1 = none)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    print(json.dumps(train(args.mode, args.seed, args.steps, args.out), indent=2))
+    meta = train(args.mode, args.seed, args.steps, args.out, args.history)
+    print(json.dumps(meta, indent=2))
 
 
 if __name__ == "__main__":

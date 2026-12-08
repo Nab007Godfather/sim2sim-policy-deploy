@@ -4,7 +4,9 @@
 //               /target          geometry_msgs/Point        (x, z in metres; y is ignored)
 //   publishes   /joint_commands  std_msgs/Float64MultiArray (normalised torque in [-1, 1]^2)
 //
-// The observation layout is identical to build_obs() in src/sim2sim/env.py.
+// The observation, including its history, is built by sim2sim/observation.hpp, which mirrors
+// src/sim2sim/env.py. The history length is read from the policy's input size. A new /target
+// marks a new episode and restarts the history, as ReachEnv.reset() does in training.
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -17,13 +19,12 @@
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "sim2sim/mlp.hpp"
+#include "sim2sim/observation.hpp"
 #include "std_msgs/msg/float64_multi_array.hpp"
 
 namespace {
-constexpr double kL1 = 0.3;  // keep in sync with arm.xml
-constexpr double kL2 = 0.3;
-constexpr int kObsDim = 8;
-constexpr int kJoints = 2;
+using sim2sim::kJoints;
+using sim2sim::kObsDim;
 }  // namespace
 
 class PolicyNode : public rclcpp::Node {
@@ -38,9 +39,11 @@ class PolicyNode : public rclcpp::Node {
       RCLCPP_FATAL(get_logger(), "cannot load policy '%s': %s", policy_path.c_str(), error.c_str());
       throw std::runtime_error("policy load failed");
     }
-    if (mlp_.in_dim() != kObsDim || mlp_.out_dim() != kJoints) {
+    const int history = sim2sim::history_for_obs_dim(mlp_.in_dim());
+    if (history == 0 || mlp_.out_dim() != kJoints) {
       throw std::runtime_error("policy has unexpected dimensions");
     }
+    history_ = std::make_unique<sim2sim::ObsHistory>(history);
     compute_us_.reserve(static_cast<std::size_t>(stats_window_));
 
     state_sub_ = create_subscription<sensor_msgs::msg::JointState>(
@@ -57,13 +60,15 @@ class PolicyNode : public rclcpp::Node {
         });
     target_sub_ = create_subscription<geometry_msgs::msg::Point>(
         "/target", 10, [this](geometry_msgs::msg::Point::ConstSharedPtr msg) {
+          if (!have_target_ || msg->x != target_[0] || msg->z != target_[1]) episode_start_ = true;
           target_[0] = msg->x;
           target_[1] = msg->z;
           have_target_ = true;
         });
     command_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>("/joint_commands", 10);
     timer_ = create_wall_timer(std::chrono::duration<double>(1.0 / rate_hz), [this] { tick(); });
-    RCLCPP_INFO(get_logger(), "policy loaded (%d -> %d), running at %.0f Hz", mlp_.in_dim(), mlp_.out_dim(), rate_hz);
+    RCLCPP_INFO(get_logger(), "policy loaded (%d -> %d, history %d), running at %.0f Hz", mlp_.in_dim(),
+                mlp_.out_dim(), history, rate_hz);
   }
 
  private:
@@ -71,18 +76,20 @@ class PolicyNode : public rclcpp::Node {
     if (!have_state_ || !have_target_) return;  // nothing sensible to do before the first messages
     const auto t0 = std::chrono::steady_clock::now();
 
-    const double tip_x = kL1 * std::cos(q_[0]) + kL2 * std::cos(q_[0] + q_[1]);
-    const double tip_z = kL1 * std::sin(q_[0]) + kL2 * std::sin(q_[0] + q_[1]);
-    float obs[kObsDim] = {static_cast<float>(std::cos(q_[0])),  static_cast<float>(std::sin(q_[0])),
-                          static_cast<float>(std::cos(q_[1])),  static_cast<float>(std::sin(q_[1])),
-                          static_cast<float>(0.1 * qd_[0]),     static_cast<float>(0.1 * qd_[1]),
-                          static_cast<float>(target_[0] - tip_x), static_cast<float>(target_[1] - tip_z)};
+    float obs[kObsDim];
+    sim2sim::build_obs(q_, qd_, target_, obs);
+    if (episode_start_) {
+      history_->reset(obs);
+      episode_start_ = false;
+    } else {
+      history_->push(obs, last_command_);
+    }
     float action[kJoints];
-    mlp_.forward(obs, action);
+    mlp_.forward(history_->data(), action);
+    for (int j = 0; j < kJoints; ++j) last_command_[j] = std::clamp(action[j], -1.0f, 1.0f);
 
     std_msgs::msg::Float64MultiArray cmd;
-    cmd.data = {std::clamp(static_cast<double>(action[0]), -1.0, 1.0),
-                std::clamp(static_cast<double>(action[1]), -1.0, 1.0)};
+    cmd.data = {static_cast<double>(last_command_[0]), static_cast<double>(last_command_[1])};
     command_pub_->publish(cmd);
 
     const auto t1 = std::chrono::steady_clock::now();
@@ -97,6 +104,9 @@ class PolicyNode : public rclcpp::Node {
   }
 
   sim2sim::Mlp mlp_;
+  std::unique_ptr<sim2sim::ObsHistory> history_;
+  float last_command_[kJoints] = {0.0f, 0.0f};
+  bool episode_start_ = true;
   double q_[kJoints] = {0, 0};
   double qd_[kJoints] = {0, 0};
   double target_[2] = {0, 0};

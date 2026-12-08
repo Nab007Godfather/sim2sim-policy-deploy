@@ -4,7 +4,15 @@ import mujoco
 import numpy as np
 import pytest
 
-from sim2sim.env import MAX_STEPS, OBS_DIM, ReachEnv, build_obs
+from sim2sim.env import (
+    FRAME_DIM,
+    MAX_STEPS,
+    OBS_DIM,
+    ReachEnv,
+    build_obs,
+    history_for_obs_dim,
+    obs_dim_for_history,
+)
 from sim2sim.params import DR_DELAY_CHOICES, DR_RANGES, HELD_OUT, NOMINAL, at_level, sample_dr
 from sim2sim.plant import ArmPlant, forward_kinematics
 
@@ -142,3 +150,52 @@ def test_simulation_stays_finite_under_every_perturbation_level(level):
     for _ in range(MAX_STEPS):
         obs, *_ = env.step(env.action_space.sample())
         assert np.all(np.isfinite(obs))
+
+
+def test_history_one_is_the_original_observation():
+    env = ReachEnv(history=1)
+    obs, _ = env.reset(seed=0)
+    assert obs.shape == (OBS_DIM,) == env.observation_space.shape
+
+
+def test_history_frames_are_newest_first_with_the_previous_command():
+    history = 3
+    env = ReachEnv(history=history)
+    q0, target = np.array([0.5, -0.5]), np.array([0.2, 0.3])
+    obs0, _ = env.reset(options={"q0": q0, "target": target, "params": NOMINAL})
+    assert obs0.shape == (history * FRAME_DIM,) == env.observation_space.shape
+    assert obs0.dtype == np.float32
+    first = np.concatenate([build_obs(q0, np.zeros(2), target), np.zeros(2, np.float32)])
+    for h in range(history):  # every slot starts as the first frame with a zero command
+        np.testing.assert_allclose(obs0[h * FRAME_DIM : (h + 1) * FRAME_DIM], first, atol=1e-6)
+
+    obs1, *_ = env.step(np.array([0.5, -2.0]))  # the second command is clipped to -1
+    now = build_obs(env.plant.q, env.plant.qd, target)
+    np.testing.assert_allclose(obs1[:OBS_DIM], now, atol=1e-6)
+    np.testing.assert_array_equal(obs1[OBS_DIM:FRAME_DIM], [0.5, -1.0])
+    np.testing.assert_array_equal(obs1[FRAME_DIM:], obs0[: (history - 1) * FRAME_DIM])
+
+    obs2, *_ = env.step(np.array([0.1, 0.2]))
+    np.testing.assert_array_equal(obs2[OBS_DIM:FRAME_DIM], np.float32([0.1, 0.2]))
+    np.testing.assert_array_equal(obs2[FRAME_DIM:], obs1[: (history - 1) * FRAME_DIM])
+
+
+def test_reset_clears_the_history():
+    env = ReachEnv(history=2)
+    env.reset(seed=0)
+    for _ in range(5):
+        env.step(np.array([1.0, 1.0]))
+    obs, _ = env.reset(seed=1)
+    np.testing.assert_array_equal(obs[:FRAME_DIM], obs[FRAME_DIM:])
+    np.testing.assert_array_equal(obs[OBS_DIM:FRAME_DIM], [0.0, 0.0])
+
+
+@pytest.mark.parametrize("history", [1, 2, 4, 32])
+def test_history_round_trips_through_the_policy_input_size(history):
+    assert history_for_obs_dim(obs_dim_for_history(history)) == history
+
+
+@pytest.mark.parametrize("dim", [0, 7, 10, 41, 330])
+def test_policy_input_sizes_without_a_history_are_rejected(dim):
+    with pytest.raises(ValueError):
+        history_for_obs_dim(dim)

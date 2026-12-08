@@ -10,7 +10,8 @@
 // * With --paced N it additionally runs N cycles at a fixed 50 Hz rate (sleep_until a steady-clock
 //   deadline) and reports period jitter. This is soft real time on a general-purpose OS.
 //
-// The plant perturbation, observation vector and 50 Hz control step mirror src/sim2sim/{plant,env}.py.
+// The plant perturbation, observation (incl. history) and 50 Hz control step mirror
+// src/sim2sim/{plant,env}.py. The observation history length is read from the policy's input size.
 #include <mujoco/mujoco.h>
 
 #include <algorithm>
@@ -35,15 +36,15 @@
 #endif
 
 #include "sim2sim/mlp.hpp"
+#include "sim2sim/observation.hpp"
 
 namespace {
 
-constexpr double kL1 = 0.3;  // keep in sync with arm.xml and plant.py
-constexpr double kL2 = 0.3;
+using sim2sim::kJoints;
+using sim2sim::kObsDim;
+
 constexpr int kFrameSkip = 4;
 constexpr int kMaxSteps = 150;
-constexpr int kJoints = 2;
-constexpr int kObsDim = 8;
 constexpr auto kPeriod = std::chrono::milliseconds(20);
 
 struct Params {
@@ -84,25 +85,6 @@ std::vector<Episode> read_episodes(const std::string& path) {
   while (f >> e.q0[0] >> e.q0[1] >> e.target[0] >> e.target[1]) episodes.push_back(e);
   if (episodes.empty()) throw std::runtime_error("no episodes in " + path);
   return episodes;
-}
-
-void tip(const double* q, double* xz) {
-  xz[0] = kL1 * std::cos(q[0]) + kL2 * std::cos(q[0] + q[1]);
-  xz[1] = kL1 * std::sin(q[0]) + kL2 * std::sin(q[0] + q[1]);
-}
-
-// Same layout as build_obs() in src/sim2sim/env.py.
-void build_obs(const double* q, const double* qd, const double* target, float* obs) {
-  double xz[2];
-  tip(q, xz);
-  obs[0] = static_cast<float>(std::cos(q[0]));
-  obs[1] = static_cast<float>(std::sin(q[0]));
-  obs[2] = static_cast<float>(std::cos(q[1]));
-  obs[3] = static_cast<float>(std::sin(q[1]));
-  obs[4] = static_cast<float>(0.1 * qd[0]);
-  obs[5] = static_cast<float>(0.1 * qd[1]);
-  obs[6] = static_cast<float>(target[0] - xz[0]);
-  obs[7] = static_cast<float>(target[1] - xz[1]);
 }
 
 class Plant {
@@ -184,14 +166,33 @@ double percentile(std::vector<double> values, double p) {
 
 using Clock = std::chrono::steady_clock;
 
+// The policy plus its observation history and the last command it sent.
+struct Controller {
+  Controller(sim2sim::Mlp& policy, int history_length) : mlp(policy), history(history_length) {}
+
+  sim2sim::Mlp& mlp;
+  sim2sim::ObsHistory history;
+  float last_command[kJoints] = {0.0f, 0.0f};
+  bool episode_start = true;
+
+  void begin_episode() { episode_start = true; }
+};
+
 // One control step: observe, infer, actuate. Returns the compute time in microseconds.
-double control_step(Plant& plant, sim2sim::Mlp& mlp, const double* target) {
+double control_step(Plant& plant, Controller& c, const double* target) {
   float obs[kObsDim];
   float action[kJoints];
   const auto t0 = Clock::now();
-  build_obs(plant.q(), plant.qd(), target, obs);
-  mlp.forward(obs, action);
+  sim2sim::build_obs(plant.q(), plant.qd(), target, obs);
+  if (c.episode_start) {
+    c.history.reset(obs);
+    c.episode_start = false;
+  } else {
+    c.history.push(obs, c.last_command);
+  }
+  c.mlp.forward(c.history.data(), action);
   const auto t1 = Clock::now();
+  for (int j = 0; j < kJoints; ++j) c.last_command[j] = std::clamp(action[j], -1.0f, 1.0f);
   plant.step(action);
   return std::chrono::duration<double, std::micro>(t1 - t0).count();
 }
@@ -242,7 +243,9 @@ int main(int argc, char** argv) {
     sim2sim::Mlp mlp;
     std::string error;
     if (!mlp.load(policy_path, &error)) throw std::runtime_error("policy: " + error);
-    if (mlp.in_dim() != kObsDim || mlp.out_dim() != kJoints) throw std::runtime_error("policy has wrong dimensions");
+    const int history = sim2sim::history_for_obs_dim(mlp.in_dim());
+    if (history == 0 || mlp.out_dim() != kJoints) throw std::runtime_error("policy has wrong dimensions");
+    Controller controller(mlp, history);
 
     Plant plant(model_path);
     plant.set_params(read_params(params_path));
@@ -256,14 +259,15 @@ int main(int argc, char** argv) {
 
     for (const Episode& e : episodes) {
       plant.reset(e.q0);
-      for (int step = 0; step < kMaxSteps; ++step) compute_us.push_back(control_step(plant, mlp, e.target));
+      controller.begin_episode();
+      for (int step = 0; step < kMaxSteps; ++step) compute_us.push_back(control_step(plant, controller, e.target));
       double xz[2];
-      tip(plant.q(), xz);
+      sim2sim::tip_position(plant.q(), xz);
       const double dist = std::hypot(e.target[0] - xz[0], e.target[1] - xz[1]);
       if (out.is_open()) out << dist << "\n";
     }
-    std::printf("{\"episodes\": %zu, \"cycles\": %zu, \"compute_us\": {\"p50\": %.2f, \"p99\": %.2f, \"max\": %.2f}}\n",
-                episodes.size(), compute_us.size(), percentile(compute_us, 0.50),
+    std::printf("{\"history\": %d, \"episodes\": %zu, \"cycles\": %zu, \"compute_us\": {\"p50\": %.2f, \"p99\": %.2f, \"max\": %.2f}}\n",
+                history, episodes.size(), compute_us.size(), percentile(compute_us, 0.50),
                 percentile(compute_us, 0.99), percentile(compute_us, 1.0));
 
     if (paced_cycles > 0) {
@@ -273,6 +277,7 @@ int main(int argc, char** argv) {
       jitter_us.reserve(paced_cycles);
       const Episode& e = episodes.front();
       plant.reset(e.q0);
+      controller.begin_episode();
       auto next_deadline = Clock::now() + kPeriod;
       auto previous_start = Clock::time_point{};
       for (long k = 0; k < paced_cycles; ++k) {
@@ -282,8 +287,11 @@ int main(int argc, char** argv) {
           jitter_us.push_back(std::fabs(period_us - 20000.0));
         }
         previous_start = start;
-        if (k % kMaxSteps == 0) plant.reset(e.q0);
-        control_step(plant, mlp, e.target);
+        if (k % kMaxSteps == 0) {
+          plant.reset(e.q0);
+          controller.begin_episode();
+        }
+        control_step(plant, controller, e.target);
         cycle_us.push_back(std::chrono::duration<double, std::micro>(Clock::now() - start).count());
         std::this_thread::sleep_until(next_deadline);
         next_deadline += kPeriod;

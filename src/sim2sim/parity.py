@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from sim2sim.env import ReachEnv
+from sim2sim.env import ReachEnv, history_for_obs_dim
 from sim2sim.params import HELD_OUT, PlantParams
 from sim2sim.policy_io import NumpyPolicy
 from sim2sim.rollout import run_episode, sample_episodes
@@ -28,7 +28,7 @@ def generate(policy_path: Path, out_dir: Path, n: int = 20, seed: int = 4242) ->
     policy = NumpyPolicy.load(policy_path)
     q0s, targets = sample_episodes(n, seed)
     params = parity_params()
-    env = ReachEnv()
+    env = ReachEnv(history=history_for_obs_dim(policy.in_dim))
     expected = [run_episode(policy, env, q0s[i], targets[i], params) for i in range(n)]
     with open(out_dir / "episodes.txt", "w") as f:
         for q0, tgt in zip(q0s, targets, strict=True):

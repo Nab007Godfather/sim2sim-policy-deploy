@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Build C++ and run MLP parity test
+        run: make cpp
+      - name: Closed-loop parity (C++ deploy_loop vs Python rollout) via pytest
+        run: pytest -q tests/test_cpp_parity.py
+      - name: Closed-loop parity via the CLI
+        run: make parity
+
+  # Not yet verified by the author: delete `continue-on-error` once this job is green.
+  ros2-build:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: ros:humble-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the ROS2 package
+        run: |
+          . /opt/ros/humble/setup.sh
+          colcon build --base-paths ros2/sim2sim_ros

@@ -1,0 +1,784 @@
+{
+  "episodes": 200,
+  "conditions": {
+    "nominal": {
+      "mass_scale": 1.0,
+      "damping_scale": 1.0,
+      "frictionloss": 0.0,
+      "gear_scale": 1.0,
+      "delay_steps": 0,
+      "obs_noise_std": 0.0
+    },
+    "only_mass_scale": {
+      "mass_scale": 1.6,
+      "damping_scale": 1.0,
+      "frictionloss": 0.0,
+      "gear_scale": 1.0,
+      "delay_steps": 0,
+      "obs_noise_std": 0.0
+    },
+    "only_damping_scale": {
+      "mass_scale": 1.0,
+      "damping_scale": 3.0,
+      "frictionloss": 0.0,
+      "gear_scale": 1.0,
+      "delay_steps": 0,
+      "obs_noise_std": 0.0
+    },
+    "only_frictionloss": {
+      "mass_scale": 1.0,
+      "damping_scale": 1.0,
+      "frictionloss": 0.04,
+      "gear_scale": 1.0,
+      "delay_steps": 0,
+      "obs_noise_std": 0.0
+    },
+    "only_gear_scale": {
+      "mass_scale": 1.0,
+      "damping_scale": 1.0,
+      "frictionloss": 0.0,
+      "gear_scale": 0.7,
+      "delay_steps": 0,
+      "obs_noise_std": 0.0
+    },
+    "only_delay_steps": {
+      "mass_scale": 1.0,
+      "damping_scale": 1.0,
+      "frictionloss": 0.0,
+      "gear_scale": 1.0,
+      "delay_steps": 2,
+      "obs_noise_std": 0.0
+    },
+    "only_obs_noise_std": {
+      "mass_scale": 1.0,
+      "damping_scale": 1.0,
+      "frictionloss": 0.0,
+      "gear_scale": 1.0,
+      "delay_steps": 0,
+      "obs_noise_std": 0.02
+    },
+    "mass_scale+gear_scale": {
+      "mass_scale": 1.6,
+      "damping_scale": 1.0,
+      "frictionloss": 0.0,
+      "gear_scale": 0.7,
+      "delay_steps": 0,
+      "obs_noise_std": 0.0
+    },
+    "delay_steps+damping_scale": {
+      "mass_scale": 1.0,
+      "damping_scale": 3.0,
+      "frictionloss": 0.0,
+      "gear_scale": 1.0,
+      "delay_steps": 2,
+      "obs_noise_std": 0.0
+    },
+    "held_out": {
+      "mass_scale": 1.6,
+      "damping_scale": 3.0,
+      "frictionloss": 0.04,
+      "gear_scale": 0.7,
+      "delay_steps": 2,
+      "obs_noise_std": 0.02
+    },
+    "held_out_delay1": {
+      "mass_scale": 1.6,
+      "damping_scale": 3.0,
+      "frictionloss": 0.04,
+      "gear_scale": 0.7,
+      "delay_steps": 1,
+      "obs_noise_std": 0.02
+    }
+  },
+  "per_run": {
+    "nominal_s0": {
+      "nominal": {
+        "success_rate": 0.305,
+        "mean_final_dist_m": 0.15610782750758287,
+        "median_final_dist_m": 0.07663572982103245
+      },
+      "only_mass_scale": {
+        "success_rate": 0.29,
+        "mean_final_dist_m": 0.17007910971522427,
+        "median_final_dist_m": 0.09161283296634701
+      },
+      "only_damping_scale": {
+        "success_rate": 0.325,
+        "mean_final_dist_m": 0.1502842316682048,
+        "median_final_dist_m": 0.06811341165340512
+      },
+      "only_frictionloss": {
+        "success_rate": 0.315,
+        "mean_final_dist_m": 0.15454360074581594,
+        "median_final_dist_m": 0.07685954512682139
+      },
+      "only_gear_scale": {
+        "success_rate": 0.305,
+        "mean_final_dist_m": 0.1621272591508597,
+        "median_final_dist_m": 0.0794496333500633
+      },
+      "only_delay_steps": {
+        "success_rate": 0.03,
+        "mean_final_dist_m": 0.3112650563745899,
+        "median_final_dist_m": 0.28238811568414074
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.315,
+        "mean_final_dist_m": 0.1568879907596564,
+        "median_final_dist_m": 0.07504630655344173
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.13,
+        "mean_final_dist_m": 0.1848798123687995,
+        "median_final_dist_m": 0.09810410381401652
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.1,
+        "mean_final_dist_m": 0.1817350316380294,
+        "median_final_dist_m": 0.11688837888973852
+      },
+      "held_out": {
+        "success_rate": 0.015,
+        "mean_final_dist_m": 0.21801286222516458,
+        "median_final_dist_m": 0.12754825251394436
+      },
+      "held_out_delay1": {
+        "success_rate": 0.135,
+        "mean_final_dist_m": 0.17730521125139675,
+        "median_final_dist_m": 0.09099992395543335
+      }
+    },
+    "dr_s0": {
+      "nominal": {
+        "success_rate": 0.755,
+        "mean_final_dist_m": 0.08854617994850385,
+        "median_final_dist_m": 0.013681400805383846
+      },
+      "only_mass_scale": {
+        "success_rate": 0.695,
+        "mean_final_dist_m": 0.1259337453092524,
+        "median_final_dist_m": 0.013835440175214134
+      },
+      "only_damping_scale": {
+        "success_rate": 0.74,
+        "mean_final_dist_m": 0.08917119099193631,
+        "median_final_dist_m": 0.013697223765378099
+      },
+      "only_frictionloss": {
+        "success_rate": 0.75,
+        "mean_final_dist_m": 0.08824848877663712,
+        "median_final_dist_m": 0.01371974782359774
+      },
+      "only_gear_scale": {
+        "success_rate": 0.73,
+        "mean_final_dist_m": 0.10235498504588436,
+        "median_final_dist_m": 0.012905795815627095
+      },
+      "only_delay_steps": {
+        "success_rate": 0.05,
+        "mean_final_dist_m": 0.2055196825517064,
+        "median_final_dist_m": 0.12572570084465653
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.745,
+        "mean_final_dist_m": 0.09108343565608731,
+        "median_final_dist_m": 0.01597848565439177
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.6,
+        "mean_final_dist_m": 0.15108812382767434,
+        "median_final_dist_m": 0.025232952829597345
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.14,
+        "mean_final_dist_m": 0.1399290571320671,
+        "median_final_dist_m": 0.08007062341175641
+      },
+      "held_out": {
+        "success_rate": 0.365,
+        "mean_final_dist_m": 0.1531433223895109,
+        "median_final_dist_m": 0.03910422053723018
+      },
+      "held_out_delay1": {
+        "success_rate": 0.555,
+        "mean_final_dist_m": 0.13403168162655835,
+        "median_final_dist_m": 0.02682880192635544
+      }
+    },
+    "drh4_s0": {
+      "nominal": {
+        "success_rate": 0.835,
+        "mean_final_dist_m": 0.07557154893891495,
+        "median_final_dist_m": 0.011081111734877549
+      },
+      "only_mass_scale": {
+        "success_rate": 0.475,
+        "mean_final_dist_m": 0.08434837363531016,
+        "median_final_dist_m": 0.03026493911898777
+      },
+      "only_damping_scale": {
+        "success_rate": 0.835,
+        "mean_final_dist_m": 0.07265384754983288,
+        "median_final_dist_m": 0.011047283205569958
+      },
+      "only_frictionloss": {
+        "success_rate": 0.83,
+        "mean_final_dist_m": 0.07563280994391681,
+        "median_final_dist_m": 0.011098537385278712
+      },
+      "only_gear_scale": {
+        "success_rate": 0.815,
+        "mean_final_dist_m": 0.0771179348150048,
+        "median_final_dist_m": 0.020429825325887822
+      },
+      "only_delay_steps": {
+        "success_rate": 0.385,
+        "mean_final_dist_m": 0.1274347820883298,
+        "median_final_dist_m": 0.06271511070176239
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.815,
+        "mean_final_dist_m": 0.0763340688524495,
+        "median_final_dist_m": 0.012447504384708093
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.06,
+        "mean_final_dist_m": 0.12748515351473722,
+        "median_final_dist_m": 0.07260089863926265
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.585,
+        "mean_final_dist_m": 0.07730692806608142,
+        "median_final_dist_m": 0.02134453737419094
+      },
+      "held_out": {
+        "success_rate": 0.06,
+        "mean_final_dist_m": 0.1329047323211941,
+        "median_final_dist_m": 0.07268132890485507
+      },
+      "held_out_delay1": {
+        "success_rate": 0.055,
+        "mean_final_dist_m": 0.12124280158296008,
+        "median_final_dist_m": 0.06827991810954642
+      }
+    },
+    "nominal_s1": {
+      "nominal": {
+        "success_rate": 0.285,
+        "mean_final_dist_m": 0.1517320807930763,
+        "median_final_dist_m": 0.07224836097750005
+      },
+      "only_mass_scale": {
+        "success_rate": 0.285,
+        "mean_final_dist_m": 0.14622929699693016,
+        "median_final_dist_m": 0.06666244786070603
+      },
+      "only_damping_scale": {
+        "success_rate": 0.285,
+        "mean_final_dist_m": 0.14932403043917497,
+        "median_final_dist_m": 0.07101498971062697
+      },
+      "only_frictionloss": {
+        "success_rate": 0.285,
+        "mean_final_dist_m": 0.15101079139175824,
+        "median_final_dist_m": 0.072158440325216
+      },
+      "only_gear_scale": {
+        "success_rate": 0.3,
+        "mean_final_dist_m": 0.1491366461843731,
+        "median_final_dist_m": 0.07075505603986512
+      },
+      "only_delay_steps": {
+        "success_rate": 0.0,
+        "mean_final_dist_m": 0.44521712122822493,
+        "median_final_dist_m": 0.42023897529163845
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.275,
+        "mean_final_dist_m": 0.1542382040810593,
+        "median_final_dist_m": 0.07343291675682265
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.15,
+        "mean_final_dist_m": 0.14677098642287362,
+        "median_final_dist_m": 0.06742541380097034
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.045,
+        "mean_final_dist_m": 0.20731437048531853,
+        "median_final_dist_m": 0.1525594240657871
+      },
+      "held_out": {
+        "success_rate": 0.085,
+        "mean_final_dist_m": 0.20063548792243377,
+        "median_final_dist_m": 0.15377556655703087
+      },
+      "held_out_delay1": {
+        "success_rate": 0.12,
+        "mean_final_dist_m": 0.15237407219057206,
+        "median_final_dist_m": 0.07430825644280528
+      }
+    },
+    "dr_s1": {
+      "nominal": {
+        "success_rate": 0.63,
+        "mean_final_dist_m": 0.12490650867061603,
+        "median_final_dist_m": 0.01962710099207085
+      },
+      "only_mass_scale": {
+        "success_rate": 0.62,
+        "mean_final_dist_m": 0.1430177076841423,
+        "median_final_dist_m": 0.01838990842464177
+      },
+      "only_damping_scale": {
+        "success_rate": 0.625,
+        "mean_final_dist_m": 0.12380279834874497,
+        "median_final_dist_m": 0.018929339892465903
+      },
+      "only_frictionloss": {
+        "success_rate": 0.635,
+        "mean_final_dist_m": 0.1208629735431456,
+        "median_final_dist_m": 0.018997444728368392
+      },
+      "only_gear_scale": {
+        "success_rate": 0.625,
+        "mean_final_dist_m": 0.13550328989363025,
+        "median_final_dist_m": 0.01930462992778454
+      },
+      "only_delay_steps": {
+        "success_rate": 0.04,
+        "mean_final_dist_m": 0.2600967563585547,
+        "median_final_dist_m": 0.17127473672383303
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.64,
+        "mean_final_dist_m": 0.12280289965135362,
+        "median_final_dist_m": 0.01925493328123619
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.49,
+        "mean_final_dist_m": 0.18435937427228777,
+        "median_final_dist_m": 0.030446921358695065
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.075,
+        "mean_final_dist_m": 0.19018565328446066,
+        "median_final_dist_m": 0.1015394174004445
+      },
+      "held_out": {
+        "success_rate": 0.25,
+        "mean_final_dist_m": 0.20660356765353416,
+        "median_final_dist_m": 0.05697858854514863
+      },
+      "held_out_delay1": {
+        "success_rate": 0.465,
+        "mean_final_dist_m": 0.17531535775204143,
+        "median_final_dist_m": 0.032830102889159045
+      }
+    },
+    "drh4_s1": {
+      "nominal": {
+        "success_rate": 0.82,
+        "mean_final_dist_m": 0.07026190360805572,
+        "median_final_dist_m": 0.013366873378727266
+      },
+      "only_mass_scale": {
+        "success_rate": 0.445,
+        "mean_final_dist_m": 0.09971491689913779,
+        "median_final_dist_m": 0.03116188806661093
+      },
+      "only_damping_scale": {
+        "success_rate": 0.8,
+        "mean_final_dist_m": 0.0690920969279446,
+        "median_final_dist_m": 0.01355360935401449
+      },
+      "only_frictionloss": {
+        "success_rate": 0.82,
+        "mean_final_dist_m": 0.06877355339475388,
+        "median_final_dist_m": 0.013414905892255335
+      },
+      "only_gear_scale": {
+        "success_rate": 0.77,
+        "mean_final_dist_m": 0.08240619628328943,
+        "median_final_dist_m": 0.023604425803367978
+      },
+      "only_delay_steps": {
+        "success_rate": 0.205,
+        "mean_final_dist_m": 0.1845443259706215,
+        "median_final_dist_m": 0.06547907949469978
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.81,
+        "mean_final_dist_m": 0.07141085337863143,
+        "median_final_dist_m": 0.015121347354974557
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.055,
+        "mean_final_dist_m": 0.1615955018802032,
+        "median_final_dist_m": 0.06780553588741153
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.52,
+        "mean_final_dist_m": 0.09725097416802621,
+        "median_final_dist_m": 0.02884337454721661
+      },
+      "held_out": {
+        "success_rate": 0.035,
+        "mean_final_dist_m": 0.16770565744335297,
+        "median_final_dist_m": 0.0656431328899678
+      },
+      "held_out_delay1": {
+        "success_rate": 0.045,
+        "mean_final_dist_m": 0.15286150927336517,
+        "median_final_dist_m": 0.06514839846736892
+      }
+    },
+    "nominal_s2": {
+      "nominal": {
+        "success_rate": 0.335,
+        "mean_final_dist_m": 0.1605907933346581,
+        "median_final_dist_m": 0.057521688129254206
+      },
+      "only_mass_scale": {
+        "success_rate": 0.31,
+        "mean_final_dist_m": 0.16690046599751113,
+        "median_final_dist_m": 0.06053594045738461
+      },
+      "only_damping_scale": {
+        "success_rate": 0.35,
+        "mean_final_dist_m": 0.16480040768397142,
+        "median_final_dist_m": 0.05621713833843787
+      },
+      "only_frictionloss": {
+        "success_rate": 0.34,
+        "mean_final_dist_m": 0.16007577634767273,
+        "median_final_dist_m": 0.05426813521378018
+      },
+      "only_gear_scale": {
+        "success_rate": 0.295,
+        "mean_final_dist_m": 0.16616975322003705,
+        "median_final_dist_m": 0.05884607556826399
+      },
+      "only_delay_steps": {
+        "success_rate": 0.01,
+        "mean_final_dist_m": 0.32103954759692543,
+        "median_final_dist_m": 0.27828439316426745
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.295,
+        "mean_final_dist_m": 0.16174285638556016,
+        "median_final_dist_m": 0.05941056229363152
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.275,
+        "mean_final_dist_m": 0.19275112039176356,
+        "median_final_dist_m": 0.07862454885970478
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.095,
+        "mean_final_dist_m": 0.20255979254027834,
+        "median_final_dist_m": 0.13457644254568227
+      },
+      "held_out": {
+        "success_rate": 0.04,
+        "mean_final_dist_m": 0.20142085314249988,
+        "median_final_dist_m": 0.11680850527886487
+      },
+      "held_out_delay1": {
+        "success_rate": 0.24,
+        "mean_final_dist_m": 0.16796003332840562,
+        "median_final_dist_m": 0.0714024763040568
+      }
+    },
+    "dr_s2": {
+      "nominal": {
+        "success_rate": 0.785,
+        "mean_final_dist_m": 0.054676497582819346,
+        "median_final_dist_m": 0.010716962596694371
+      },
+      "only_mass_scale": {
+        "success_rate": 0.76,
+        "mean_final_dist_m": 0.05890663356391022,
+        "median_final_dist_m": 0.01518126064219147
+      },
+      "only_damping_scale": {
+        "success_rate": 0.78,
+        "mean_final_dist_m": 0.05773225053425349,
+        "median_final_dist_m": 0.011143728086943387
+      },
+      "only_frictionloss": {
+        "success_rate": 0.785,
+        "mean_final_dist_m": 0.05485201295170094,
+        "median_final_dist_m": 0.01082878758329165
+      },
+      "only_gear_scale": {
+        "success_rate": 0.775,
+        "mean_final_dist_m": 0.05561239249871051,
+        "median_final_dist_m": 0.011672902816724784
+      },
+      "only_delay_steps": {
+        "success_rate": 0.04,
+        "mean_final_dist_m": 0.217646349582469,
+        "median_final_dist_m": 0.13622657148210623
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.765,
+        "mean_final_dist_m": 0.056012972302271355,
+        "median_final_dist_m": 0.0134291850524469
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.44,
+        "mean_final_dist_m": 0.08560668644035856,
+        "median_final_dist_m": 0.03213062783123719
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.15,
+        "mean_final_dist_m": 0.11769050403975317,
+        "median_final_dist_m": 0.07380644451873095
+      },
+      "held_out": {
+        "success_rate": 0.32,
+        "mean_final_dist_m": 0.09025476475229487,
+        "median_final_dist_m": 0.03731610553861962
+      },
+      "held_out_delay1": {
+        "success_rate": 0.425,
+        "mean_final_dist_m": 0.079313236524451,
+        "median_final_dist_m": 0.031740324210186556
+      }
+    },
+    "drh4_s2": {
+      "nominal": {
+        "success_rate": 0.775,
+        "mean_final_dist_m": 0.05654623129588225,
+        "median_final_dist_m": 0.010469940888160398
+      },
+      "only_mass_scale": {
+        "success_rate": 0.45,
+        "mean_final_dist_m": 0.08566953956007767,
+        "median_final_dist_m": 0.03109847791096712
+      },
+      "only_damping_scale": {
+        "success_rate": 0.785,
+        "mean_final_dist_m": 0.05767351769906213,
+        "median_final_dist_m": 0.010297074372312554
+      },
+      "only_frictionloss": {
+        "success_rate": 0.78,
+        "mean_final_dist_m": 0.05518216405798575,
+        "median_final_dist_m": 0.010561715601155056
+      },
+      "only_gear_scale": {
+        "success_rate": 0.72,
+        "mean_final_dist_m": 0.07306399263063713,
+        "median_final_dist_m": 0.023194391690992903
+      },
+      "only_delay_steps": {
+        "success_rate": 0.345,
+        "mean_final_dist_m": 0.16458867099570948,
+        "median_final_dist_m": 0.06826562638468697
+      },
+      "only_obs_noise_std": {
+        "success_rate": 0.785,
+        "mean_final_dist_m": 0.056135419219639014,
+        "median_final_dist_m": 0.01169387483817112
+      },
+      "mass_scale+gear_scale": {
+        "success_rate": 0.07,
+        "mean_final_dist_m": 0.13246643666612123,
+        "median_final_dist_m": 0.06689795641608616
+      },
+      "delay_steps+damping_scale": {
+        "success_rate": 0.63,
+        "mean_final_dist_m": 0.07131679735601919,
+        "median_final_dist_m": 0.013683235934796376
+      },
+      "held_out": {
+        "success_rate": 0.05,
+        "mean_final_dist_m": 0.13524373394170042,
+        "median_final_dist_m": 0.06571789522297705
+      },
+      "held_out_delay1": {
+        "success_rate": 0.055,
+        "mean_final_dist_m": 0.12677494148699472,
+        "median_final_dist_m": 0.06366619758817679
+      }
+    }
+  },
+  "aggregate": {
+    "nominal": {
+      "n_seeds": 3,
+      "nominal": {
+        "success_mean": 0.30833333333333335,
+        "success_std": 0.025166114784235857,
+        "median_dist_m": 0.06880192630926223
+      },
+      "only_mass_scale": {
+        "success_mean": 0.295,
+        "success_std": 0.013228756555322964,
+        "median_dist_m": 0.07293707376147922
+      },
+      "only_damping_scale": {
+        "success_mean": 0.32,
+        "success_std": 0.03278719262151001,
+        "median_dist_m": 0.06511517990082331
+      },
+      "only_frictionloss": {
+        "success_mean": 0.3133333333333333,
+        "success_std": 0.027537852736430536,
+        "median_dist_m": 0.06776204022193918
+      },
+      "only_gear_scale": {
+        "success_mean": 0.3,
+        "success_std": 0.0050000000000000044,
+        "median_dist_m": 0.06968358831939747
+      },
+      "only_delay_steps": {
+        "success_mean": 0.013333333333333334,
+        "success_std": 0.015275252316519466,
+        "median_dist_m": 0.3269704947133489
+      },
+      "only_obs_noise_std": {
+        "success_mean": 0.295,
+        "success_std": 0.01999999999999999,
+        "median_dist_m": 0.06929659520129862
+      },
+      "mass_scale+gear_scale": {
+        "success_mean": 0.18500000000000003,
+        "success_std": 0.07858116822750856,
+        "median_dist_m": 0.0813846888248972
+      },
+      "delay_steps+damping_scale": {
+        "success_mean": 0.08,
+        "success_std": 0.030413812651491103,
+        "median_dist_m": 0.13467474850040262
+      },
+      "held_out": {
+        "success_mean": 0.04666666666666667,
+        "success_std": 0.035472994422987944,
+        "median_dist_m": 0.13271077478328006
+      },
+      "held_out_delay1": {
+        "success_mean": 0.165,
+        "success_std": 0.0653834841531101,
+        "median_dist_m": 0.07890355223409848
+      }
+    },
+    "dr": {
+      "n_seeds": 3,
+      "nominal": {
+        "success_mean": 0.7233333333333333,
+        "success_std": 0.08220908303425684,
+        "median_dist_m": 0.01467515479804969
+      },
+      "only_mass_scale": {
+        "success_mean": 0.6916666666666668,
+        "success_std": 0.07005949852327902,
+        "median_dist_m": 0.015802203080682458
+      },
+      "only_damping_scale": {
+        "success_mean": 0.715,
+        "success_std": 0.08046738469715542,
+        "median_dist_m": 0.014590097248262462
+      },
+      "only_frictionloss": {
+        "success_mean": 0.7233333333333333,
+        "success_std": 0.07847504911329035,
+        "median_dist_m": 0.014515326711752595
+      },
+      "only_gear_scale": {
+        "success_mean": 0.71,
+        "success_std": 0.07697402159170327,
+        "median_dist_m": 0.01462777618671214
+      },
+      "only_delay_steps": {
+        "success_mean": 0.043333333333333335,
+        "success_std": 0.005773502691896258,
+        "median_dist_m": 0.1444090030168653
+      },
+      "only_obs_noise_std": {
+        "success_mean": 0.7166666666666667,
+        "success_std": 0.06714412359494562,
+        "median_dist_m": 0.016220867996024953
+      },
+      "mass_scale+gear_scale": {
+        "success_mean": 0.5099999999999999,
+        "success_std": 0.08185352771872449,
+        "median_dist_m": 0.029270167339843205
+      },
+      "delay_steps+damping_scale": {
+        "success_mean": 0.12166666666666666,
+        "success_std": 0.04072263907623539,
+        "median_dist_m": 0.08513882844364395
+      },
+      "held_out": {
+        "success_mean": 0.3116666666666667,
+        "success_std": 0.057951128835712365,
+        "median_dist_m": 0.04446630487366615
+      },
+      "held_out_delay1": {
+        "success_mean": 0.4816666666666667,
+        "success_std": 0.06658328118479395,
+        "median_dist_m": 0.030466409675233685
+      }
+    },
+    "drh4": {
+      "n_seeds": 3,
+      "nominal": {
+        "success_mean": 0.8099999999999999,
+        "success_std": 0.031224989991991955,
+        "median_dist_m": 0.011639308667255072
+      },
+      "only_mass_scale": {
+        "success_mean": 0.4566666666666666,
+        "success_std": 0.016072751268321576,
+        "median_dist_m": 0.030841768365521938
+      },
+      "only_damping_scale": {
+        "success_mean": 0.8066666666666666,
+        "success_std": 0.02565800719723438,
+        "median_dist_m": 0.011632655643965666
+      },
+      "only_frictionloss": {
+        "success_mean": 0.8099999999999999,
+        "success_std": 0.026457513110645866,
+        "median_dist_m": 0.011691719626229701
+      },
+      "only_gear_scale": {
+        "success_mean": 0.7683333333333332,
+        "success_std": 0.047521924764610826,
+        "median_dist_m": 0.02240954760674957
+      },
+      "only_delay_steps": {
+        "success_mean": 0.31166666666666665,
+        "success_std": 0.09451631252505217,
+        "median_dist_m": 0.06548660552704971
+      },
+      "only_obs_noise_std": {
+        "success_mean": 0.8033333333333333,
+        "success_std": 0.016072751268321566,
+        "median_dist_m": 0.013087575525951257
+      },
+      "mass_scale+gear_scale": {
+        "success_mean": 0.06166666666666667,
+        "success_std": 0.007637626158259737,
+        "median_dist_m": 0.06910146364758678
+      },
+      "delay_steps+damping_scale": {
+        "success_mean": 0.5783333333333333,
+        "success_std": 0.05530220007679018,
+        "median_dist_m": 0.021290382618734643
+      },
+      "held_out": {
+        "success_mean": 0.04833333333333334,
+        "success_std": 0.012583057392117913,
+        "median_dist_m": 0.06801411900593331
+      },
+      "held_out_delay1": {
+        "success_mean": 0.051666666666666666,
+        "success_std": 0.005773502691896258,
+        "median_dist_m": 0.06569817138836405
+      }
+    }
+  }
+}

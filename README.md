@@ -96,10 +96,45 @@ Success = final tip within 3 cm of the target; mean ± std over 3 seeds.
 * **Observation history does not transfer here.** `drh4` is the best policy inside the training range (0.81 on the
   nominal plant, lowest mean distance at every level) but drops to `nominal`'s success rate on the held-out plant. It
   still ends close to the target (median 6.6–7.3 cm per seed, against 3.7–5.7 cm for `dr`) but does not settle within
-  3 cm. At level 0.5 the delay is 1 step (inside the training range) and `drh4` matches `dr`; at level 1 the delay is
-  2 steps, which it never saw. A per-factor evaluation (`make factors`) tests whether the delay is the cause.
+  3 cm. The per-factor evaluation below shows why.
 * **Randomisation also helped training.** `nominal` reaches only 0.31 even on its own plant, against 0.72 for `dr`.
   This is an observation from 3 seeds, not an explained effect.
+
+### Which held-out change breaks which policy
+
+`make factors` evaluates the same policies, on the same episodes, on plants that differ from nominal in one held-out
+factor, in two (chosen after the single-factor results), in all of them, and in all but the delay. Table from
+`results/FACTORS.md`; median dist is the per-seed median final distance, averaged over seeds.
+
+| Plant | dr success | drh4 success | nominal success | dr median dist (cm) | drh4 median dist (cm) | nominal median dist (cm) |
+|---|---|---|---|---|---|---|
+| nominal | 0.72 ± 0.08 | 0.81 ± 0.03 | 0.31 ± 0.03 | 1.5 | 1.2 | 6.9 |
+| mass_scale = 1.6 | 0.69 ± 0.07 | 0.46 ± 0.02 | 0.29 ± 0.01 | 1.6 | 3.1 | 7.3 |
+| damping_scale = 3 | 0.71 ± 0.08 | 0.81 ± 0.03 | 0.32 ± 0.03 | 1.5 | 1.2 | 6.5 |
+| frictionloss = 0.04 | 0.72 ± 0.08 | 0.81 ± 0.03 | 0.31 ± 0.03 | 1.5 | 1.2 | 6.8 |
+| gear_scale = 0.7 | 0.71 ± 0.08 | 0.77 ± 0.05 | 0.30 ± 0.01 | 1.5 | 2.2 | 7.0 |
+| delay_steps = 2 | 0.04 ± 0.01 | 0.31 ± 0.09 | 0.01 ± 0.02 | 14.4 | 6.5 | 32.7 |
+| obs_noise_std = 0.02 | 0.72 ± 0.07 | 0.80 ± 0.02 | 0.29 ± 0.02 | 1.6 | 1.3 | 6.9 |
+| mass_scale = 1.6, gear_scale = 0.7 | 0.51 ± 0.08 | 0.06 ± 0.01 | 0.19 ± 0.08 | 2.9 | 6.9 | 8.1 |
+| delay_steps = 2, damping_scale = 3 | 0.12 ± 0.04 | 0.58 ± 0.06 | 0.08 ± 0.03 | 8.5 | 2.1 | 13.5 |
+| held-out | 0.31 ± 0.06 | 0.05 ± 0.01 | 0.05 ± 0.04 | 4.4 | 6.8 | 13.3 |
+| held-out, delay_steps = 1 | 0.48 ± 0.07 | 0.05 ± 0.01 | 0.17 ± 0.07 | 3.0 | 6.6 | 7.9 |
+
+* **The two policies fail for opposite reasons.** `dr` is robust to changes in dynamics but not to the unseen delay;
+  `drh4` is robust to the delay but not to changes in dynamics.
+* **The delay is not what breaks `drh4`; it is the delay `drh4` handles best.** With only the 2-step delay, `drh4`
+  succeeds 8× as often as `dr` (0.31 vs 0.04), and removing the delay from the held-out plant does not help it
+  (0.05). My initial hypothesis, that the unseen delay broke the history policy, was wrong.
+* **What breaks `drh4` is a heavier arm with weaker motors.** Mass ×1.6 alone costs it 0.35 and gain ×0.7 alone 0.04;
+  together they reproduce its whole held-out failure (0.06 vs 0.05), while `dr` keeps 0.51. Both changes lower the
+  arm's acceleration per unit command, to about 0.44× nominal, below anything seen in training. A plausible
+  explanation is that the history policy infers the dynamics from how the arm responds to its own commands and
+  misreads a response this far outside its experience; this is not tested here.
+* **Damping partly offsets the delay.** Adding the held-out damping to the 2-step delay triples `dr`'s success
+  (0.04 to 0.12) and nearly doubles `drh4`'s (0.31 to 0.58). That does not account for all of `dr`'s 0.31 on the
+  held-out plant, so the slower arm likely helps it tolerate the delay too.
+* **The evaluation is deterministic.** The held-out row matches the sweep's level-1 row exactly, and the nine rows
+  shared with an earlier run of `make factors` were reproduced exactly.
 
 ### Timing of the C++ loop
 
@@ -158,7 +193,7 @@ The plant node logs the final distance of every episode; the policy node logs it
 src/sim2sim/      env, plant, params, training, export, evaluation, parity (Python)
 cpp/              mlp.hpp, observation.hpp, parity_test, deploy_loop (CMake)
 ros2/sim2sim_ros/ policy_node (C++), plant_node (Python), launch file
-tests/            37 Python tests + 3 closed-loop C++ parity tests
+tests/            42 Python tests + 3 closed-loop C++ parity tests
 docs/             ARCHITECTURE.md
 ```
 

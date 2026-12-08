@@ -1,7 +1,7 @@
 import dataclasses
 import json
 
-from sim2sim.factors import FACTORS, conditions, run
+from sim2sim.factors import FACTORS, PAIRS, conditions, run
 from sim2sim.params import DR_DELAY_CHOICES, HELD_OUT, NOMINAL
 from sim2sim.policy_io import make_random_policy, write_policy
 
@@ -20,6 +20,15 @@ def test_each_single_factor_condition_changes_exactly_that_factor_to_its_held_ou
         params = conds[f"only_{factor}"]
         assert changed_fields(params) == {factor}
         assert getattr(params, factor) == getattr(HELD_OUT, factor)
+
+
+def test_each_pair_condition_changes_exactly_those_two_factors():
+    conds = conditions()
+    for pair in PAIRS:
+        params = conds["+".join(pair)]
+        assert changed_fields(params) == set(pair)
+        for factor in pair:
+            assert getattr(params, factor) == getattr(HELD_OUT, factor)
 
 
 def test_every_held_out_factor_is_covered():
@@ -51,3 +60,5 @@ def test_run_writes_a_row_per_condition_and_a_column_per_mode(tmp_path):
     assert len(table) == 4 + len(conditions())  # caption, blank, header, separator, rows
     assert "drh2 success" in table[2] and "nominal success" in table[2]
     assert any(row.startswith("| delay_steps = 2 |") for row in table)
+    assert any(row.startswith("| mass_scale = 1.6, gear_scale = 0.7 |") for row in table)
+    assert any(row.startswith("| delay_steps = 2, damping_scale = 3 |") for row in table)

@@ -1,9 +1,10 @@
 """Per-factor robustness: which held-out change breaks a policy?
 
 The level sweep in evaluate.py moves every parameter at once, so it cannot say which one a policy
-fails on. Here each condition starts from the nominal plant and applies ONE held-out value:
+fails on. Each condition starts from the nominal plant and applies some of the held-out values:
 
-    only_<factor>     nominal plant with that factor set to its held-out value
+    only_<factor>     that one factor at its held-out value
+    <a>+<b>           two factors at their held-out values (see PAIRS), to test interactions
     held_out          all factors at once (= level 1 of the sweep)
     held_out_delay1   the held-out plant with the delay reduced to the largest one seen in training
 
@@ -34,12 +35,24 @@ FACTORS = (
     "obs_noise_std",
 )
 
+# Two-factor interactions suggested by the single-factor results:
+#   mass + gear      more inertia and less torque: a slower arm than any seen in training
+#   delay + damping  does the held-out plant's extra damping offset its unseen delay?
+PAIRS = (
+    ("mass_scale", "gear_scale"),
+    ("delay_steps", "damping_scale"),
+)
+
 
 def conditions() -> dict[str, PlantParams]:
     """The plants to evaluate on, in table order."""
     out = {"nominal": NOMINAL}
     for factor in FACTORS:
         out[f"only_{factor}"] = dataclasses.replace(NOMINAL, **{factor: getattr(HELD_OUT, factor)})
+    for pair in PAIRS:
+        out["+".join(pair)] = dataclasses.replace(
+            NOMINAL, **{f: getattr(HELD_OUT, f) for f in pair}
+        )
     out["held_out"] = HELD_OUT
     out["held_out_delay1"] = dataclasses.replace(HELD_OUT, delay_steps=max(DR_DELAY_CHOICES))
     return out
@@ -50,6 +63,8 @@ def describe(name: str, params: PlantParams) -> str:
     if name.startswith("only_"):
         factor = name[len("only_") :]
         return f"{factor} = {getattr(params, factor):g}"
+    if "+" in name:
+        return ", ".join(f"{f} = {getattr(params, f):g}" for f in name.split("+"))
     if name == "held_out_delay1":
         return f"held-out, delay_steps = {params.delay_steps}"
     return name.replace("_", "-")
